@@ -55,7 +55,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v5
-
+        
       - name: Generate build metadata
         id: metadata
         shell: bash
@@ -110,6 +110,16 @@ jobs:
 
       - name: Mark Directory as Safe
         run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Prepare Buildah temporary directory
+        run: |
+          mkdir -p /var/lib/containers/buildah-tmp
+          mkdir -p /etc/containers/containers.conf.d
+
+          cat > /etc/containers/containers.conf.d/99-buildah-tmp.conf <<'EOF'
+          [engine]
+          image_copy_tmp_dir = "/var/lib/containers/buildah-tmp"
+          EOF
 
       - name: Enable architecture emulation
         run: |
