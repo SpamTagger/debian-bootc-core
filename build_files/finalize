@@ -13,7 +13,7 @@ rm -rf \
   /srv
 
 mkdir /boot
-mkdir /root 
+mkdir /root
 mkdir /home
 mkdir /srv
 
@@ -25,6 +25,15 @@ fi
 
 # Ensure image first-boot works
 rm -f /etc/machine-id
+echo uninitialized > /etc/machine-id
 
 # Remove SSH Keys
 rm -f /etc/ssh/ssh_host_*
+
+# Sanity Checks
+test -x /usr/bin/bootc
+test -x /usr/bin/ostree
+test -x /usr/lib/ostree/ostree-prepare-root
+test -d /usr/lib/systemd/boot/efi
+test -n "$(find /usr/lib/modules -name vmlinuz -type f -print -quit)"
+test -n "$(find /usr/lib/modules -name initramfs.img -type f -print -quit)"

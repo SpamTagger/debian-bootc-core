@@ -150,6 +150,7 @@ build-container $image_name=image_name:
 
     LABELS=(
         "--label" "containers.bootc=1"
+        "--label" "ostree.bootable=1"
         "--label" "io.artifacthub.package.deprecated=false"
         "--label" "io.artifacthub.package.keywords=bootc,debian"
         "--label" "io.artifacthub.package.logo-url=https://avatars.githubusercontent.com/u/205223896?s=200&v=4"

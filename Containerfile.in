@@ -19,9 +19,12 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
     /ctx/install-bootloader && \
     /ctx/install-bootc && \
-    /ctx/build && \
+    /ctx/configure && \
     /ctx/build-initramfs && \
     /ctx/finalize
 
 /* Lint */
 RUN bootc container lint
+
+/* Start SystemD when booting container */
+CMD ["/sbin/init"]

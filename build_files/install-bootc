@@ -9,20 +9,11 @@ set -ouex pipefail
 echo "::group::Executing install-bootc"
 trap 'echo "::endgroup::"' EXIT
 
-
-if [[ "${DEBIAN_VER}" == "trixie" ]]; then
-  cat > /usr/lib/dracut/dracut.conf.d/20-tpm-luks.conf <<EOF
-add_dracutmodules+=" fido2 tpm2-tss pkcs11 systemd-pcrphase "
-EOF
-else
-  cat > /usr/lib/dracut/dracut.conf.d/20-tpm-luks.conf <<EOF
-add_dracutmodules+=" fido2 tpm2-tss pkcs11 systemd-pcrextend "
-EOF
-fi
-DEV_DEPS="libclang-dev libcurl4-openssl-dev libzstd-dev libssl-dev pkg-config build-essential meson \
-libfuse3-dev liblzma-dev libarchive-dev e2fslibs-dev libext2fs-dev libgpgme-dev go-md2man \
-autoconf automake libtool libseccomp-dev libcap-dev libglib2.0-dev bison flex equivs gobject-introspection"
-[[ "${DEBIAN_VER}" == "trixie" ]] && DEV_DEPS="${DEV_DEPS} libsoup2.4-dev" ||
+DEV_DEPS="autoconf automake bison build-essential e2fslibs-dev flex gobject-introspection \
+  go-md2man libarchive-dev libcap-dev libclang-dev libcurl4-openssl-dev libext2fs-dev libfuse3-dev \
+  libglib2.0-dev libgpgme-dev liblzma-dev libseccomp-dev libssl-dev libzstd-dev libtool meson \
+  pkg-config"
+[[ "${DEBIAN_VER}" == "trixie" ]] && DEV_DEPS="${DEV_DEPS} equivs libsoup2.4-dev" ||
   DEV_DEPS="${DEV_DEPS} libostree-dev libostree-1-1 libsoup-3.0-dev rustc cargo"
 
 export CARGO_HOME=/tmp/rust
@@ -34,16 +25,25 @@ rm -f /etc/apt/apt.conf.d/docker-gzip-indexes /etc/apt/apt.conf.d/docker-no-lang
 apt update -y
 
 # Install needed dependencies for building bootc/ostree
-apt install -y $DEV_DEPS ca-certificates curl git libarchive13t64 --no-install-recommends
+apt install -y $DEV_DEPS ca-certificates cryptsetup curl dracut git libarchive13t64 libfido2-1 libfido2-dev libp11-kit0 libtss2-esys-3.0.2-0 lvm2 ostree ostree-boot tpm2-tools --no-install-recommends
 
-# Set up rust build environment
+# Configure dracut
 if [[ "${DEBIAN_VER}" == "trixie" ]]; then
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --profile minimal -y
-  . "${RUSTUP_HOME}/env"
+  cat > /usr/lib/dracut/dracut.conf.d/20-tpm-luks.conf <<EOF
+add_dracutmodules+=" fido2 ostree pkcs11 systemd-pcrphase tpm2-tss "
+EOF
+else
+  cat > /usr/lib/dracut/dracut.conf.d/20-tpm-luks.conf <<EOF
+add_dracutmodules+=" fido2 ostree pkcs11 systemd-pcrextend tpm2-tss "
+EOF
 fi
 
 # Compile latest OSTree for Trixie; later versions have a satisfactory minimum version
 if [[ "${DEBIAN_VER}" == "trixie" ]]; then
+  # Newer cargo needed for Trixie
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --profile minimal -y
+  . "${RUSTUP_HOME}/env"
+
   # Build and install OSTree
   git clone https://github.com/ostreedev/ostree.git --depth 1 /tmp/ostree
   pushd /tmp/ostree
