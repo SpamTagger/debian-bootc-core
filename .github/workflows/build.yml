@@ -54,8 +54,11 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v5
-        
+        uses: actions/checkout@v7 # v5
+
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
       - name: Generate build metadata
         id: metadata
         shell: bash
@@ -104,7 +107,7 @@ jobs:
     steps:
       # These stage versions are pinned by https://github.com/renovatebot/renovate
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v5
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -184,7 +187,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v5
+        uses: actions/checkout@v7
 
       - name: Mark Directory as Safe
         run: git config --system --add safe.directory "$GITHUB_WORKSPACE"

@@ -61,7 +61,8 @@ fi
 git clone https://github.com/bootc-dev/bootc.git --depth 1 /tmp/bootc
 pushd /tmp/bootc
 export PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/share/pkgconfig
-make bin install-all
+CARGO_PROFILE_RELEASE_DEBUG=false make bin
+make install-all SKIP_BUILD=1
 popd
 
 if [[ "${DEBIAN_VER}" == "trixie" ]]; then
