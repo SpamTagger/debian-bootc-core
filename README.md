@@ -9,10 +9,8 @@ This project builds a BootC-compatible OCI container image from the latest offic
 ## ✨ Features ✨
 
 * Builds for the current Stable and Testing release (default: `DEBIAN_VER=stable just build`)
-* Builds raw disk from local image (`just generate-bootable-image`) or official image (`just bootable-image-from-ghcr`)
 * GitHub actions to automatically build and upload to GHCR (`just login-to-ghcr; just push-to-registry`)
-* Simple Incus launch (`just launch-incus`)
-* Remains as minimal as possible, however this still grows the ~80MB slim image to ~1.5GB
+* Remains as minimal as possible, however this still grows the ~80MB slim image to ~800MB
 
 ## 🤔 Why Does This Exist 🤔
 
@@ -29,3 +27,11 @@ The `debian-bootc-core` images provided by this repo are not intended to be used
 * No additional firmware is provided except those provided by the kernel, so it will not support most hardware.
 
 The purpose of this image is to consume it as a starting point for another BootC image, so that you don't need to worry about duplicating effort to get BootC working with Debian.
+
+## 🧱 Projects Built From This Image 🧱
+
+[`SpamTagger-Bootc`](https://github.com/SpamTagger/SpamTagger-Bootc) - Open source email filtering appliance
+[`Knotty-Pine`](https://github.com/JohnMertz/Knotty-Pine) - Construction-grade Linux desktop
+
+Let me know if you find this useful and would like to have your project included.
+
